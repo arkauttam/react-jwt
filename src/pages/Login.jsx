@@ -1,38 +1,29 @@
-import { useState } from "react";
-import { useDispatch } from "react-redux";
-import { Link, useNavigate } from "react-router-dom";
-import { setCredentials } from "../features/auth/authSlice";
-import { login } from "../auth/api/authApi";
-import { store } from "../store/auth/auth";
+import { useState } from 'react';
+import { useDispatch } from 'react-redux';
+import { useNavigate, useLocation, Link } from 'react-router-dom';
+import { setCredentials } from '../features/auth/authSlice';
+import { login } from '../auth/api/authApi';
 
 export default function Login() {
-  const [form, setForm] = useState({ login: "", password: "" });
+  const [form, setForm] = useState({ login: '', password: '' });
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  console.log(store.getState().auth);
+  const location = useLocation();
+  const from = location.state?.from?.pathname || '/about';
 
   const handleChange = (e) =>
-    setForm({ ...form, [e.target.name]: e.target.value });
+    setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
       const res = await login(form);
-
-      const payload = {
-        user: res.user || res.profile,
-        access: res.access || res.accessToken,
-        refresh: res.refresh || res.refreshToken,
-      };
-
-      dispatch(setCredentials(payload));
-      navigate("/about");
+      dispatch(setCredentials({ access: res.access, user: res.user || null }));
+      navigate(from, { replace: true });
     } catch (err) {
-      console.error(err);
+      console.error('Login failed:', err);
     }
   };
-
-
 
   return (
     <div className="container">
@@ -53,10 +44,11 @@ export default function Login() {
         />
         <button type="submit" className="btn">Login</button>
       </form>
-      <div className="button-group">
+
+      <div className="button-group" style={{ marginTop: 12 }}>
+        <Link to="/">Back Home</Link>
         <Link to="/signup">Signup</Link>
       </div>
     </div>
-
   );
 }

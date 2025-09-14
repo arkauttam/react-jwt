@@ -22,14 +22,16 @@ export default function Signup() {
   });
   const [countdown, setCountdown] = useState(300);
   const [resendAvailable, setResendAvailable] = useState(false);
+  const [error, setError] = useState("");
 
-  const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
+  const handleChange = (e) =>
+    setForm({ ...form, [e.target.name]: e.target.value });
 
   useEffect(() => {
     let timer;
     if (step === "otp" && countdown > 0) {
       timer = setInterval(() => setCountdown((c) => c - 1), 1000);
-    } else if (countdown === 0) {
+    } else if (step === "otp" && countdown === 0) {
       setResendAvailable(true);
     }
     return () => clearInterval(timer);
@@ -37,6 +39,7 @@ export default function Signup() {
 
   const handleRegister = async (e) => {
     e.preventDefault();
+    setError("");
     try {
       const payload = {
         first_name: form.firstName,
@@ -50,30 +53,30 @@ export default function Signup() {
       };
       await signup(payload);
       setStep("otp");
+      setCountdown(300);
+      setResendAvailable(false);
     } catch (err) {
       console.error("Signup failed:", err);
+      setError("Signup failed. Please try again.");
     }
   };
-
 
   const handleVerifyOtp = async (e) => {
     e.preventDefault();
+    setError("");
     try {
-      await verifyOtp({ email: form.email, otp: form.otp });
-      const payload = {
-        user: res.user || res.profile,
-        access: res.access || res.accessToken,
-        refresh: res.refresh || res.refreshToken,
-      };
+      const res = await verifyOtp({ email: form.email, otp: form.otp });
 
-      dispatch(setCredentials(payload));
+      dispatch(setCredentials({ access: res.access, user: res.user || null }));
+
       navigate("/about");
     } catch (err) {
       console.error("OTP verification failed:", err);
-
+      setError("OTP verification failed.");
     }
   };
 
+  // resend OTP
   const handleResend = async () => {
     try {
       await resendOtp({ email: form.email });
@@ -81,11 +84,14 @@ export default function Signup() {
       setResendAvailable(false);
     } catch (err) {
       console.error("Resend OTP failed:", err);
+      setError("Could not resend OTP.");
     }
   };
 
   const formatTime = (seconds) => {
-    const m = Math.floor(seconds / 60).toString().padStart(2, "0");
+    const m = Math.floor(seconds / 60)
+      .toString()
+      .padStart(2, "0");
     const s = (seconds % 60).toString().padStart(2, "0");
     return `${m}:${s}`;
   };
@@ -95,26 +101,90 @@ export default function Signup() {
       {step === "register" ? (
         <form onSubmit={handleRegister} className="signup-form">
           <h2>Create Account</h2>
-          <input name="firstName" placeholder="First Name" value={form.firstName} onChange={handleChange} />
-          <input name="lastName" placeholder="Last Name" value={form.lastName} onChange={handleChange} />
-          <input name="email" placeholder="Email" value={form.email} onChange={handleChange} />
-          <input name="mobile" placeholder="Mobile" value={form.mobile} onChange={handleChange} />
-          <input type="password" name="password" placeholder="Password" value={form.password} onChange={handleChange} />
-          <input type="password" name="password2" placeholder="Confirm Password" value={form.confirm_password} onChange={handleChange} />
-          <input name="address" placeholder="Address" value={form.address} onChange={handleChange} />
-          <input name="pin_code" placeholder="Pin Code" value={form.pin_code} onChange={handleChange} />
-          <button type="submit" className="btn">Sign Up</button>
-          <Link to="/login" className="link">Already have an account? Login</Link>
+          {error && <p className="error">{error}</p>}
+
+          <input
+            name="firstName"
+            placeholder="First Name"
+            value={form.firstName}
+            onChange={handleChange}
+          />
+          <input
+            name="lastName"
+            placeholder="Last Name"
+            value={form.lastName}
+            onChange={handleChange}
+          />
+          <input
+            name="email"
+            placeholder="Email"
+            value={form.email}
+            onChange={handleChange}
+          />
+          <input
+            name="mobile"
+            placeholder="Mobile"
+            value={form.mobile}
+            onChange={handleChange}
+          />
+          <input
+            type="password"
+            name="password"
+            placeholder="Password"
+            value={form.password}
+            onChange={handleChange}
+          />
+          <input
+            type="password"
+            name="password2"
+            placeholder="Confirm Password"
+            value={form.password2}
+            onChange={handleChange}
+          />
+          <input
+            name="address"
+            placeholder="Address"
+            value={form.address}
+            onChange={handleChange}
+          />
+          <input
+            name="pin_code"
+            placeholder="Pin Code"
+            value={form.pin_code}
+            onChange={handleChange}
+          />
+          <button type="submit" className="btn">
+            Sign Up
+          </button>
+          <Link to="/login" className="link">
+            Already have an account? Login
+          </Link>
         </form>
       ) : (
         <form onSubmit={handleVerifyOtp} className="signup-form">
           <h2>Verify OTP</h2>
+          {error && <p className="error">{error}</p>}
           <p>Enter the OTP sent to your email ({form.email})</p>
-          <input name="otp" placeholder="OTP" value={form.otp} onChange={handleChange} />
-          <button type="submit" className="btn">Verify</button>
+          <input
+            name="otp"
+            placeholder="OTP"
+            value={form.otp}
+            onChange={handleChange}
+          />
+          <button type="submit" className="btn">
+            Verify
+          </button>
+
           <div className="otp-footer">
             <span>Time remaining: {formatTime(countdown)}</span>
-            <button type="button" className="btn" onClick={handleResend} disabled={!resendAvailable}>Resend OTP</button>
+            <button
+              type="button"
+              className="btn"
+              onClick={handleResend}
+              disabled={!resendAvailable}
+            >
+              Resend OTP
+            </button>
           </div>
         </form>
       )}

@@ -17,8 +17,9 @@ export const resendOtp = ({ email }) =>
   axiosPublic.post("/accounts/otp/resend/", { email }).then(r => r.data);
 
 // Refresh token API
-export const refreshToken = (refresh) =>
-  axiosPublic.post("/accounts/token/refresh/", { refresh }).then((r) => r.data);
+export const refreshAccess = () =>
+  axiosPublic.post("/accounts/token/refresh/").then((r) => r.data);
+
 
 // Logout API
 export const logoutApi = (refresh) =>
