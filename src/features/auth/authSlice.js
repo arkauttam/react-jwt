@@ -1,0 +1,24 @@
+import { createSlice } from "@reduxjs/toolkit";
+
+const initialState = {
+  user: null,
+  accessToken: null,
+  refreshToken: null,
+};
+
+const authSlice = createSlice({
+  name: "auth",
+  initialState,
+  reducers: {
+    setCredentials: (state, action) => {
+      state.user = action.payload.user;
+      state.accessToken = action.payload.access;
+      state.refreshToken = action.payload.refresh;
+    },
+    logout: () => initialState,
+  },
+});
+
+
+export const { setCredentials, logout } = authSlice.actions;
+export default authSlice.reducer;
