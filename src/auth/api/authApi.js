@@ -18,7 +18,12 @@ export const resendOtp = ({ email }) =>
 
 // Refresh token API
 export const refreshAccess = () =>
-  axiosPublic.post("/accounts/token/refresh/").then((r) => r.data);
+  axiosPublic.post(
+    "/accounts/token/refresh/",
+    {}, // empty body
+    { withCredentials: true } // send HttpOnly cookie
+  ).then((r) => r.data);
+
 
 
 // Logout API
