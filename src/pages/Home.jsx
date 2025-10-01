@@ -5,6 +5,7 @@ export default function Home() {
   const user = useSelector((state) => state.auth.user);
   const isAuthenticated = useSelector((state) => state.auth.isAuthenticated);
   console.log("isAuthenticated", isAuthenticated)
+  console.log("user", user)
   return (
     <div className="container">
       <h1 className="title">Home Page</h1>
